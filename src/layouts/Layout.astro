@@ -100,7 +100,11 @@ const businessLd = {
       price: TRIP.price,
       itemOffered: {
         '@type': 'Service',
-        name: tr('Voyage VTT enduro au Népal, 10 jours dans le Haut-Mustang (5400 CHF)', 'Upper Mustang enduro MTB trip in Nepal, 10 days (CHF 5,400)', 'Enduro-MTB-Reise nach Nepal, 10 Tage im Upper Mustang (CHF 5400)'),
+        name: tr(
+          `Voyage VTT enduro au Népal, Haut-Mustang ${TRIP.year} (${TRIP.priceLabel} par personne pour un groupe de 7)`,
+          `Upper Mustang enduro MTB trip in Nepal, ${TRIP.year} (${TRIP.priceLabelEn} per person for a group of 7)`,
+          `Enduro-MTB-Reise nach Nepal, Upper Mustang ${TRIP.year} (${TRIP.priceLabelDe} pro Person bei 7 Gästen)`
+        ),
         url: SITE.domain + pathFor('nepal', lang),
       },
     },
@@ -169,6 +173,15 @@ const breadcrumbLd =
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageAbs} />
+    {routeKey === 'nepal' && (
+      <>
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={title} />
+        <link rel="preload" href="/fonts/PhonkContrast.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+      </>
+    )}
     <meta property="og:locale" content={htmlLang.replace('-', '_')} />
 
     <!-- Twitter -->

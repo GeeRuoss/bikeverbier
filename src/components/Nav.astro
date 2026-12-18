@@ -56,7 +56,7 @@ const mobileOnly: RouteKey[] = ['location'];
           <span aria-hidden="true">/</span>
           <a href={pathFor(routeKey, 'de')} aria-current={lang === 'de' ? 'true' : undefined}>DE</a>
         </div>
-        <a class="nav__cta" href={pathFor('contact', lang)}>{cta}</a>
+        <a class="nav__cta" href={routeKey === 'nepal' ? '#demande' : pathFor('contact', lang)}>{cta}</a>
       </div>
     </nav>
   </div>
@@ -241,6 +241,17 @@ const mobileOnly: RouteKey[] = ['location'];
     const onScroll = () => nav.classList.toggle('is-solid', window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+    function closeNav() {
+      nav?.removeAttribute('data-open');
+      burger?.setAttribute('aria-expanded', 'false');
+    }
+    nav.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', closeNav));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && nav.hasAttribute('data-open')) {
+        closeNav();
+        (burger as HTMLButtonElement).focus();
+      }
+    });
     burger.addEventListener('click', () => {
       const open = nav.hasAttribute('data-open');
       nav.toggleAttribute('data-open');

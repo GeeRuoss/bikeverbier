@@ -61,7 +61,7 @@ export const IMG = {
 
   // Open Graph (chemins absolus ajoutés dans le Layout)
   ogHome: '/img/og-home.jpg',
-  ogNepal: '/img/nepal-gallery-3.jpg',
+  ogNepal: '/img/nepal-mustang-2027.jpg',
   ogDefault: '/img/og-default.png',
 } as const;
 

@@ -1,0 +1,533 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from './Icon.astro';
+import CrossLinks from './CrossLinks.astro';
+import { SITE, THANKS, pathFor, type Lang } from '../data/site';
+import { TRIP, money } from '../data/nepal';
+import { IMG } from '../data/images';
+import { t } from '../i18n/ui';
+import { nepalCopy } from '../i18n/nepalCopy';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = nepalCopy(lang);
+const ui = t(lang);
+const G = SITE.gform;
+const url = SITE.domain + pathFor('nepal', lang);
+const groupOptions = TRIP.groupPrices.map(({ size, price }) => {
+  const individual = price ? money(price, lang) : c.solo;
+  const total = price ? money(size * price, lang) : '';
+  const summary = price ? `${individual} ${c.person} · ${c.group} ${total}` : c.solo;
+  const text = [c.waLead, `${c.riders} : ${size}`, summary].join('\n');
+  return { size, price, individual, total, summary, whatsapp: SITE.whatsapp + '?text=' + encodeURIComponent(text) };
+});
+const initial = groupOptions.find(({ size }) => size === TRIP.defaultSize)!;
+const offers = groupOptions.filter(({ price }) => price !== null).map(({ price, size }) => ({
+  '@type': 'Offer', name: `${c.riders} · ${size} (${c.person})`,
+  price, priceCurrency: TRIP.currency, url: `${url}?riders=${size}#tarifs`,
+  eligibleQuantity: { '@type': 'QuantitativeValue', value: size, unitText: c.riders },
+  seller: { '@id': SITE.domain + '/#business' },
+}));
+const product = {
+  '@context': 'https://schema.org', '@type': 'Product', '@id': url + '#trip',
+  name: c.title, description: c.description, image: SITE.domain + IMG.ogNepal,
+  brand: { '@id': SITE.domain + '/#business' }, category: c.sport,
+  offers: { '@type': 'AggregateOffer', priceCurrency: TRIP.currency, lowPrice: TRIP.price,
+    highPrice: Math.max(...offers.map(o => Number(o.price))), offerCount: offers.length, offers },
+};
+const faq = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: c.faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+};
+const lists = [
+  { title: c.includedTitle, lines: c.included },
+  { title: c.extraTitle, lines: c.extra },
+];
+const routeImages = [IMG.nepalShuttle, IMG.nepalDays, IMG.nepalMustang, IMG.nepalGallery[0]];
+const routeAlts = [c.gallery[1], c.gallery[0], c.gallery[3], c.gallery[4]];
+---
+
+<Layout lang={lang} routeKey="nepal" title={c.title} description={c.description} ogImage={IMG.ogNepal}>
+  <article class="journey">
+    <header class="cover">
+      <picture>
+        <source media="(max-width: 700px) and (orientation: portrait)" srcset="/img/nepal-vertical.webp" />
+        <img src={IMG.heroNepal} width="1920" height="1080" alt={c.coverAlt} fetchpriority="high" />
+      </picture>
+      <div class="wrap cover__inner">
+        <div class="cover__copy">
+          <p class="place"><Icon name="pin" size={24} />{c.region}<span aria-hidden="true"></span>{TRIP.year}</p>
+          <h1 data-wipe><span class="sr">{c.sport} · </span>{c.country}</h1>
+          <p class="summary">{c.intro}</p>
+          <div class="explore">
+            <a class="film-link" href={`https://www.youtube.com/watch?v=${TRIP.film}`} data-film={TRIP.film}>
+              <span><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span>{c.play}
+            </a>
+            <a class="route-link" href="#parcours">{c.discover}</a>
+          </div>
+        </div>
+
+        <div class="booking" id="tarifs">
+          <fieldset class="sizes">
+            <legend><span><Icon name="users" />{c.count}</span></legend>
+            <div class="numbers">
+              {groupOptions.map((opt) => (
+                <div>
+                  <input type="radio" name="riders" id={`riders-${opt.size}`} value={opt.size}
+                    checked={opt.size === initial.size} data-price={opt.individual} data-total={opt.total}
+                    data-summary={opt.summary} data-whatsapp={opt.whatsapp} />
+                  <label for={`riders-${opt.size}`}>{opt.size}</label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+          <div class="amount" aria-live="polite" aria-atomic="true">
+            <div><strong id="price-person">{initial.individual}</strong> <span data-unit>{c.person}</span></div>
+            <div class="aggregate"><span data-caption data-group={c.group} data-solo={c.soloLead}>{c.group}</span> <b id="price-total">{initial.total}</b></div>
+          </div>
+          <div class="booking__next">
+            <a class="action" href="#demande" data-enquire data-regular={c.contact} data-single={c.askSolo}>{c.contact}</a>
+            <a class="scope-link" href="#inclus">{c.noFlight}</a>
+          </div>
+          <noscript>
+            <style is:inline>.journey .sizes,.journey .amount,.journey .cform {display:none} .journey .booking {display:block}</style>
+            <h2>{c.prices}</h2>
+            {groupOptions.map((opt) => <p>{opt.size} · {opt.summary}</p>)}
+          </noscript>
+        </div>
+      </div>
+    </header>
+
+    <section class="wrap itinerary block" id="parcours">
+      <div class="itinerary__head">
+        <h2>{c.route}</h2>
+        <p class="schedule"><Icon name="calendar" />{c.dates}</p>
+      </div>
+      <div class="track">
+        {c.itinerary.map(([name, desc], i) => (
+          <details name="journey-stop" open={i === 2} data-stop={i}>
+            <summary>{name}</summary>
+            <p>{desc}</p>
+          </details>
+        ))}
+      </div>
+      <div class="landscape">
+        {routeImages.map((src, i) => (
+          <img class:list={{ active: i === 2 }} src={src} data-view={i} alt={routeAlts[i]} aria-hidden={i !== 2 ? 'true' : 'false'}
+            width="1200" height={[900, 900, 1600, 801][i]} loading="lazy" decoding="async" />
+        ))}
+      </div>
+    </section>
+
+    <section class="terrain">
+      <div class="wrap terrain__split">
+        <div><h2>{c.issue}</h2><p>{c.level}</p></div>
+        <figure>
+          <img src={IMG.nepalGallery[1]} alt={c.gallery[2]} width="1200" height="801" loading="lazy" />
+          <figcaption>© Soren Rickards</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap block scope" id="inclus">
+      <div class="scope__head">
+        <h2>{c.scope}</h2>
+        <a href="#tarifs" class="underlined">{c.recalc}</a>
+      </div>
+      <div class="lists">
+        {lists.map(({title, lines}, idx) => (
+          <div>
+            <h3>{title}</h3>
+            <ul>{lines.map((line) => (
+              <li>
+                {idx === 0 ? <Icon name="check" /> : <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2" /></svg>}
+                {line}
+              </li>
+            ))}</ul>
+          </div>
+        ))}
+      </div>
+      <div class="terms"><p>{c.deposit}</p><a class="underlined" href="/docs/cgv-bikeverbier.pdf" target="_blank" rel="noopener">{c.terms}</a></div>
+    </section>
+
+    <section class="wrap questions">
+      <div>
+        <h2>{c.faqTitle}</h2>
+        <img loading="lazy" src={IMG.nepalGallery[2]} alt={c.gallery[5]} width="1200" height="801" />
+      </div>
+      <div class="faq">
+        {c.faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </section>
+
+    <section id="demande" class="enquire block">
+      <div class="wrap form-grid">
+        <div class="guide">
+          <h2>{c.formTitle}</h2>
+          <p>{c.formLead}</p>
+          <div class="guide__person">
+            <img src={IMG.guideGuillermo} width="84" height="84" alt="" loading="lazy" />
+            <div><b>Guillermo Ruoss</b><br />{c.role}</div>
+          </div>
+          <a href={SITE.phoneHref}><Icon name="phone" />{SITE.phoneDisplay}</a>
+          <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" data-chat><Icon name="whatsapp" />{c.waLink}</a>
+        </div>
+        <form class="cform cform--card" action={G.action} method="POST" data-next={THANKS[lang]} data-message={G.message}>
+          <input type="hidden" name={G.request} value={c.request} />
+          <input type="hidden" name="trip" data-label={c.country} value={TRIP.year} />
+          <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off" />
+          <input type="hidden" name={G.antibot} value={G.antibotValue} />
+          <div class="cform__row">
+            <label>{ui.contact.name}<input type="text" name={G.name} required autocomplete="name" /></label>
+            <label>{ui.contact.email}<input type="email" name={G.email} required autocomplete="email" /></label>
+          </div>
+          <div class="cform__row">
+            <label>{ui.contact.phone}<input type="tel" name={G.phone} autocomplete="tel" /></label>
+            <label>{c.riders}
+              <select id="trip-size" name="riders" data-label={c.riders}>
+                {groupOptions.map(({ size }) => <option value={size} selected={size === initial.size}>{size}</option>)}
+              </select>
+            </label>
+          </div>
+          <output class="recap" for="trip-size" hidden></output>
+          <input type="hidden" name="tarif" data-label={c.quote} />
+          <label>{c.message}<textarea name={G.message} rows="3"></textarea></label>
+          <button type="submit" class="action">{c.send}</button>
+        </form>
+      </div>
+    </section>
+    <CrossLinks lang={lang} links={(['guide', 'itineraires', 'contact'] as const).map((key,i) => ({href: pathFor(key, lang), label: c.cross[i]}))} />
+    <dialog aria-label={c.play} id="film">
+      <button type="button" aria-label={c.close}><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" stroke="currentColor" stroke-width="2" /></svg></button>
+      <div data-player></div>
+    </dialog>
+  </article>
+  <script type="application/ld+json" set:html={JSON.stringify(product)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faq)} />
+</Layout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.journey')!;
+  const choices = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="riders"]'));
+  const size = root.querySelector<HTMLSelectElement>('#trip-size')!;
+  const recap = root.querySelector<HTMLOutputElement>('.recap')!;
+  const caption = root.querySelector<HTMLElement>('[data-caption]')!;
+  const inquire = root.querySelector<HTMLAnchorElement>('[data-enquire]')!;
+  const chats = document.querySelectorAll<HTMLAnchorElement>('a.wa, a[data-chat]');
+  const langs = document.querySelectorAll<HTMLAnchorElement>('.nav .lang a');
+  const defaultChoice = choices.find(input => input.defaultChecked)!;
+
+  // Une seule sélection pour le devis, le récapitulatif, le formulaire et le lien partageable.
+  function selectGroup(value: string | null, userChange = false) {
+    const choice = choices.find(input => input.value === value) ?? defaultChoice;
+    choice.checked = true;
+    size.value = choice.value;
+    const {price, total, summary, whatsapp} = choice.dataset;
+    root.querySelector('#price-person')!.textContent = price!;
+    root.querySelector('#price-total')!.textContent = total!;
+    root.querySelector<HTMLElement>('[data-unit]')!.hidden = !total;
+    caption.textContent = (total ? caption.dataset.group : caption.dataset.solo)!;
+    inquire.textContent = (total ? inquire.dataset.regular : inquire.dataset.single)!;
+    recap.value = summary!;
+    recap.hidden = false;
+    root.querySelector<HTMLInputElement>('input[name="tarif"]')!.value = summary!;
+    if (userChange && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.querySelector('.amount')?.animate(
+        [{ opacity: .55, transform: 'translateY(3px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 200, easing: 'ease-out' }
+      );
+    }
+    chats.forEach(link => { link.href = whatsapp!; });
+    const url = new URL(location.href);
+    if (userChange || url.searchParams.has('riders')) {
+      url.searchParams.set('riders', choice.value);
+      history.replaceState(history.state, '', url);
+    }
+    langs.forEach(link => {
+      const target = new URL(link.href);
+      target.searchParams.set('riders', choice.value);
+      link.href = target.href;
+    });
+  }
+  choices.forEach(input => input.addEventListener('change', () => selectGroup(input.value, true)));
+  size.addEventListener('change', () => selectGroup(size.value, true));
+  const restore = () => selectGroup(new URL(location.href).searchParams.get('riders'));
+  restore();
+  window.addEventListener('pageshow', restore);
+  window.addEventListener('popstate', restore);
+
+  // Laisser toute la place au sélecteur et au formulaire sur les petits écrans.
+  const floating = document.querySelector<HTMLElement>('a.wa');
+  if (floating) {
+    const blocked = new Set<Element>();
+    const guard = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) blocked.add(target);
+        else blocked.delete(target);
+      }
+      floating.classList.toggle('behind-controls', blocked.size > 0);
+    });
+    root.querySelectorAll('.booking, .cform').forEach(section => guard.observe(section));
+  }
+
+  const stops = root.querySelectorAll<HTMLDetailsElement>('[data-stop]');
+  stops.forEach(stop => stop.addEventListener('toggle', () => {
+    if (!stop.open) return;
+    for (const other of stops) if (other !== stop) other.open = false;
+    root.querySelectorAll<HTMLImageElement>('[data-view]').forEach(img => {
+      const visible = img.dataset.view === stop.dataset.stop;
+      img.classList.toggle('active', visible);
+      img.setAttribute('aria-hidden', String(!visible));
+    });
+  }));
+
+  // Le lecteur tiers est chargé à la demande et détruit à la fermeture.
+  const film = root.querySelector<HTMLDialogElement>('#film')!;
+  const player = root.querySelector<HTMLElement>('[data-player]')!;
+  const link = root.querySelector<HTMLAnchorElement>('[data-film]')!;
+  link.addEventListener('click', event => {
+    if (!film.showModal || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    const frame = document.createElement('iframe');
+    frame.title = link.textContent!.trim();
+    frame.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + link.dataset.film + '?autoplay=1&rel=0';
+    player.replaceChildren(frame);
+    film.showModal();
+  });
+  film.querySelector('button')!.addEventListener('click', () => film.close());
+  film.addEventListener('click', e => { if (e.target === film) film.close(); });
+  film.addEventListener('close', () => player.replaceChildren());
+</script>
+<style>
+  .journey {
+    --night: #0b2429;
+    --ocean: #126963;
+    --mist: #edf5f3;
+    --bright: #70dfd1;
+    --edge: clamp(1rem, 3.5vw, 2.5rem);
+    --round: clamp(1.25rem, 2vw, 1.8rem);
+    color: var(--night);
+    font-size: clamp(1rem, 1.35vw, 1.125rem);
+    line-height: 1.55;
+  }
+  .wrap { width: min(1180px, 100% - 2 * var(--edge)); margin-inline: auto; }
+  .block { padding-block: clamp(3.8rem, 7vw, 6.25rem); }
+  h1, h2 { font-family: var(--font-display); line-height: 1.1; font-weight: 700; letter-spacing: -.021em; }
+  h2 { font-size: clamp(1.75rem, 3.7vw, 3.2rem); text-wrap: balance; overflow-wrap: anywhere; }
+  p { text-wrap: pretty; }
+  .sr, .numbers input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+  :is(a, button, summary):focus-visible, .numbers input:focus-visible + label { outline: 3px solid currentColor; outline-offset: 4px; }
+  .cover { position: relative; isolation: isolate; color: white; background: #0c2337; }
+  .cover picture, .cover::after {
+    position: absolute; inset: 0; z-index: -1;
+  }
+  .cover picture img { width: 100%; height: 100%; object-fit: cover; object-position: 54% 50%; }
+  .cover::after {
+    content: '';
+    background: linear-gradient(180deg, #08193244, transparent 35%, #081c2de0 70%, #071722 100%),
+      linear-gradient(100deg, #06152787, transparent 80%);
+  }
+  .cover__inner {
+    display: flex; flex-direction: column; min-height: 100svh; gap: 1.5rem;
+    padding-block: 7.5rem 1.5rem;
+  }
+  .cover__copy { margin-block: auto; }
+  .place, .explore, .film-link, legend span, .action, .guide a, .guide__person { display: flex; align-items: center; gap: .65rem; }
+  .place { font-weight: 650; letter-spacing: .01em; }
+  .place :global(svg) { color: var(--bright); }
+  .place span { width: 1.8rem; height: 2px; background: var(--bright); }
+  h1 {
+    font-size: clamp(3rem, 16vw, 6.125rem); margin: .06em 0 .1em -.04em;
+    line-height: 1.1; padding-block: .06em .12em; letter-spacing: -.018em;
+  }
+  .summary { max-width: 35ch; text-wrap: balance; font-size: clamp(1.06rem, 1.6vw, 1.38rem); line-height: 1.46; font-weight: 490; }
+  .explore { gap: clamp(1rem, 3vw, 2rem); margin-top: 1.5rem; font-weight: 650; }
+  .film-link { min-height: 44px; }
+  .film-link span { background: white; color: #0a202b; border-radius: 50%; padding: .72rem; transition: transform .22s, background .22s; }
+  .film-link:hover span { transform: scale(1.09); background: var(--bright); }
+  .route-link, .underlined { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .32em; text-decoration-thickness: .08em; }
+  .route-link:hover { color: var(--bright); }
+  .booking { display: grid; gap: 1rem; color: var(--night); background: white; border-radius: var(--round); padding: 1.2rem; box-shadow: 0 18px 48px #04152124; }
+  .sizes { min-width: 0; border: 0; padding: 0; }
+  legend { padding: 0; font-size: 1.08rem; font-weight: 680; letter-spacing: -.02em; margin-bottom: .7rem; }
+  legend :global(svg) { color: var(--ocean); }
+  .numbers { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; }
+  .numbers div { position: relative; }
+  .numbers label {
+    min-height: 44px; display: grid; place-items: center; color: var(--night); background: var(--mist);
+    font-weight: 650; font-size: 1.12rem; border-radius: .85rem; cursor: pointer;
+    transition: color .2s, background .2s, transform .2s;
+  }
+  .numbers input:checked + label { background: var(--night); color: var(--white); }
+  .numbers input:focus-visible + label { outline-color: var(--ocean); }
+  @media (hover: hover) {
+    .numbers div:hover input:not(:checked) + label { background: #bdebe4; transform: translateY(-2px); }
+  }
+  .amount { display: flex; flex-direction: column; justify-content: center; font-size: 1rem; }
+  #price-person { font-weight: 760; letter-spacing: -.055em; font-size: clamp(1.65rem, 2.55vw, 2.1rem); line-height: 1.3; white-space: nowrap; }
+  .aggregate { color: #465d61; }
+  .aggregate b { font-weight: 650; white-space: nowrap; }
+  .action {
+    display: inline-flex; justify-content: center; font-size: 1.05rem; font-weight: 700; letter-spacing: -.025em;
+    background: var(--bright); border: none; border-radius: var(--radius-pill); color: #08242a;
+    padding: .95rem 1.65rem; min-height: 54px; transition: background .2s, transform .2s;
+  }
+  .action:hover { transform: translateY(-2px); background: #8af1e3; }
+  .booking__next { text-align: center; }
+  .booking__next .action { width: 100%; }
+  .scope-link { display: block; color: #465d61; font-size: 1rem; text-decoration: underline; text-underline-offset: .18rem; padding: .4rem .1rem 0; }
+  .scope-link:hover { color: var(--ocean); }
+  .itinerary, .terrain__split, .questions, .form-grid, .lists { display: grid; gap: 2rem; align-items: start; }
+  .itinerary { grid-template-areas: 'head' 'photo' 'stops'; gap: 1.6rem; }
+  .itinerary__head { grid-area: head; }
+  .itinerary h2 { font-size: clamp(1.65rem, 3.1vw, 2.72rem); }
+  .schedule { display: flex; gap: .85rem; margin-top: 1.4rem; color: var(--ocean); font-weight: 570; }
+  .schedule :global(svg), li :global(svg) { flex-shrink: 0; margin-top: .12rem; }
+  .track { grid-area: stops; border-left: 2px solid #b5dcd6; margin-left: .55rem; padding-left: 1.7rem; }
+  summary { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; list-style: none; font-weight: 660; cursor: pointer; min-height: 48px; line-height: 1.3; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 1.5rem; color: var(--ocean); font-weight: 450; transition: transform .25s; }
+  details[open] summary::after { content: '−'; }
+  .track summary { font-size: clamp(1.08rem, 1.75vw, 1.35rem); min-height: 3.5rem; letter-spacing: -.025em; }
+  .track summary::before { content: ''; position: absolute; left: calc(-1.7rem - 9px); width: 16px; height: 16px; border-radius: 50%; background: white; border: 2px solid #50837f; }
+  .track details[open] summary::before { background: var(--teal); border-color: var(--ocean); box-shadow: 0 0 0 5px var(--mist); }
+  summary:hover, details[open] summary { color: var(--ocean); }
+  details p { color: #415356; padding: .1rem 0 1rem; }
+  .landscape { grid-area: photo; position: relative; min-height: clamp(16rem, 67vw, 25rem); overflow: hidden; border-radius: var(--round); }
+  .landscape img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s; }
+  .landscape img.active { opacity: 1; }
+  .landscape img[data-view="2"] { object-position: 50% 70%; }
+  .terrain { background: var(--night); color: white; padding-block: clamp(3rem, 5vw, 4.6rem); }
+  .terrain h2 { color: var(--bright); }
+  .terrain p, .guide p { margin-top: 1.25rem; line-height: 1.65; }
+  .terrain img, .questions img { width: 100%; height: auto; border-radius: var(--round); object-fit: cover; }
+  figure { position: relative; }
+  figcaption { position: absolute; bottom: .8rem; right: 1rem; font-size: 1rem; text-shadow: 0 1px 5px black; }
+  .scope__head, .terms { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem 2rem; }
+  .underlined { color: var(--ocean); font-weight: 650; }
+  .underlined:hover { color: var(--night); }
+  .lists { margin-block: 2rem; padding: clamp(1.3rem, 3.5vw, 2.8rem); border-radius: var(--round); background: var(--mist); }
+  .lists h3 { font-size: clamp(1.4rem, 2vw, 1.65rem); letter-spacing: -.04em; }
+  .lists li { display: flex; gap: .9rem; margin-top: 1.05rem; line-height: 1.45; }
+  .lists li :global(svg) { color: var(--ocean); }
+  .terms { font-size: 1rem; }
+  .questions { padding-bottom: clamp(3.5rem, 7vw, 6rem); }
+  .questions img { margin-top: 1.8rem; max-height: 285px; }
+  .questions details { padding: .6rem 0; }
+  .questions summary { font-weight: 600; font-size: clamp(1.04rem, 1.46vw, 1.2rem); letter-spacing: -.02em; }
+  .enquire { background: #bcebe4; }
+  .guide p { max-width: 38ch; }
+  .guide__person { margin: 1.7rem 0 1rem; gap: 1rem; }
+  .guide__person img { object-fit: cover; object-position: center; border-radius: 50%; }
+  .guide a { width: fit-content; min-height: 48px; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
+  .form-grid > *, .cform label, .cform__row, .cform input, .cform textarea, .cform select { min-width: 0; }
+  .cform label { font-size: 1rem; color: var(--night); letter-spacing: 0; }
+  .cform :is(input, textarea, select) { border-color: #829796; }
+  .cform :is(input, textarea, select):focus { border-color: var(--ocean); }
+  .cform .action { background: var(--night); color: white; }
+  .cform .action:focus-visible { outline-color: var(--ocean); }
+  .cform .action:hover { background: var(--ocean); }
+  .recap { color: var(--ocean); font-size: 1rem; font-weight: 600; }
+  #film { width: min(90vw, 145svh); max-width: 1280px; background: none; padding: 0; color: white; border: none; margin: auto; }
+  #film::backdrop { background: #07171cee; }
+  #film button { display: grid; place-items: center; margin: 0 0 .75rem auto; width: 46px; height: 46px; border: 0; border-radius: 50%; }
+  [data-player] :global(iframe) { display: block; width: 100%; height: auto; border: 0; aspect-ratio: 16/9; }
+  :global(body:has(#film[open])) { overflow: hidden; }
+  :global(body:has(.journey) .nav) { background: #0a1f2ac9; }
+  :global(body:has(.journey) .nav__links a), :global(body:has(.journey) .lang a), :global(body:has(.journey) .nav__cta) { font-size: 1rem; }
+  :global(body:has(.journey) .lang a:not([aria-current])) { color: #d4e3e9; }
+  :global(body:has(.journey) .nav__links a[aria-current]) { color: #70dfd1; }
+  :global(body:has(.journey) .nav__cta:hover) { color: #0b2429; background: #70dfd1; }
+  :global(body:has(.journey .cform:focus-within) .wa),
+  :global(body:has(.journey):has(.nav[data-open]) .wa) { visibility: hidden; }
+  :global(body:has(.journey) .wa) { bottom: max(1rem, env(safe-area-inset-bottom)); right: 1rem; }
+  @media (max-width: 1340px) {
+    :global(body:has(.journey) .wa.behind-controls) { visibility: hidden; }
+  }
+  @media (max-width: 900px) {
+    :global(body:has(.journey) .nav__menu) { background: #0c202d; max-height: calc(100dvh - 110px); overflow-y: auto; visibility: hidden; }
+    :global(body:has(.journey) .nav[data-open] .nav__menu) { visibility: visible; }
+    :global(body:has(.journey) .burger) { min-height: 44px; justify-content: center; }
+    :global(body:has(.journey) .nav__links) { gap: .15rem; }
+    :global(body:has(.journey) .nav__links a), :global(body:has(.journey) .lang a) { min-height: 44px; display: inline-flex; align-items: center; }
+    :global(body:has(.journey) .nav__right) { flex-wrap: wrap; }
+  }
+  @media (max-width: 719px) {
+    .cover__inner { padding-block: 0 1.5rem; gap: 0; }
+    .cover__copy { display: flex; flex-direction: column; min-height: clamp(30rem, 62svh, 41rem); padding: 6.45rem 0 1.7rem; }
+    h1 { margin-bottom: auto; }
+    .cover picture { height: clamp(30rem, 62svh, 41rem); }
+    .cover picture img { object-position: center 43%; }
+    .cover::after { background: linear-gradient(180deg, #06182c35, #08243e85 27%, #08243e33 42%, transparent 55%, #061d3599 68%, #0c2337 94%); height: clamp(30rem, 62svh, 41rem); }
+    .summary { font-size: 1.05rem; max-width: 34ch; margin-top: 5rem; }
+    .explore { margin-top: 1.1rem; }
+    .booking { padding: 1.12rem .88rem .85rem; }
+    .booking__next .scope-link { padding-block: .62rem .25rem; }
+    .action { font-size: 1rem; }
+    .booking__next { position: relative; }
+    .numbers { gap: 0; }
+    .numbers label { border-radius: 0; }
+    .numbers div:first-child label { border-radius: .8rem 0 0 .8rem; }
+    .numbers div:last-child label { border-radius: 0 .8rem .8rem 0; }
+    .numbers div input:checked + label { border-radius: .7rem; }
+    .cform { padding: 1.4rem 1.1rem; }
+
+    .questions img { display: none; }
+  }
+  @media (max-width: 369px) {
+    .numbers { grid-template-columns: repeat(4, 1fr); gap: .3rem; }
+    .numbers div:first-child { grid-row: span 2; }
+    .numbers div label, .numbers div:first-child label, .numbers div:last-child label { height: 100%; border-radius: .75rem; }
+    .numbers div:first-child label { background: #d4eae6; }
+    .numbers div:first-child input:checked + label { background: var(--night); }
+    .guide__person img { width: 65px; height: 65px; }
+  }
+  @media (min-width: 720px) {
+    .cover::after { background: linear-gradient(90deg, #041932ab 0%, #05172d64 38%, transparent 66%), linear-gradient(0deg, #011222b5, transparent 42%); }
+    .cover__inner { padding-block: 7.5rem clamp(2rem, 6svh, 5.5rem); }
+    .cover__copy { width: 49%; }
+    .cover picture img { object-position: 46% 50%; }
+    h1 { font-size: clamp(5rem, 9.8vw, 9rem); }
+    .booking { grid-template-columns: 1fr auto; padding: 1.55rem 2rem; align-items: center; gap: 1rem 1.5rem; }
+    .sizes { grid-column: 1 / -1; }
+    .numbers { gap: .65rem; }
+    .numbers label { border-radius: var(--radius-pill); }
+    .scope-link { padding-top: .5rem; }
+    .booking__next { min-width: 15rem; }
+    .lists, .itinerary, .terrain__split, .questions, .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 5rem); }
+    .itinerary { grid-template-areas: 'photo head' 'photo stops'; grid-template-rows: auto 1fr; row-gap: 1.6rem; }
+    .landscape { align-self: stretch; }
+    .terrain__split { grid-template-columns: .9fr 1.1fr; align-items: center; }
+    .terrain img { max-height: 310px; }
+    .questions { grid-template-columns: 2fr 3fr; }
+    .questions details:first-child { padding-top: 0; }
+    .guide { padding-block: 1.6rem; }
+    .form-grid { grid-template-columns: 4fr 5fr; }
+    .cform__row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  }
+  @media (min-width: 720px) and (max-width: 999px) {
+    .cform__row { grid-template-columns: minmax(0,1fr); }
+    .cover__inner { padding-bottom: 2rem; }
+    .cover picture { bottom: 10rem; }
+    .cover picture img { object-position: 49% 50%; }
+    .cover::after { background: linear-gradient(90deg, #05182fd4, transparent 67%), linear-gradient(0deg, #0c2337 10rem, transparent 46%); }
+    .cover__copy { width: 52%; }
+  }
+  @media (min-width: 1000px) {
+    .booking { grid-template-columns: minmax(350px, 1.3fr) 1fr auto; padding: 1.75rem clamp(1.5rem, 2.7vw, 2.5rem); gap: clamp(1.2rem, 3vw, 3.3rem); }
+    .sizes { grid-column: auto; }
+    .numbers { max-width: 27rem; gap: clamp(.32rem, .58vw, .625rem); }
+    .numbers label { aspect-ratio: 1; width: 100%; }
+    .amount { border-left: 1px solid #cad8d6; padding-left: clamp(1.2rem, 3vw, 3rem); min-height: 5rem; }
+  }
+  @media (min-width: 901px) and (max-width: 1080px) {
+    :global(body:has(.journey) .nav__menu) { gap: 1rem; }
+    :global(body:has(.journey) .nav__links) { gap: .8rem; }
+    :global(body:has(.journey) .brand__logo) { height: 46px; }
+    :global(body:has(.journey) .nav__cta) { padding-inline: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .journey *, .journey *::after { animation: none; transition: none; }
+  }
+</style>

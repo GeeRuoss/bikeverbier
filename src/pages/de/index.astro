@@ -7,6 +7,7 @@ import Reviews from '../../components/Reviews.astro';
 import CrossLinks from '../../components/CrossLinks.astro';
 import { IMG, PARTNERS } from '../../data/images';
 import { pathFor } from '../../data/site';
+import { TRIP } from '../../data/nepal';
 
 const lang = 'de' as const;
 
@@ -50,10 +51,10 @@ const offers = [
   {
     img: IMG.cardNepal,
     alt: 'Rider trägt sein Bike vor den Gipfeln des Himalaya, Nepal',
-    eyebrow: 'Die Reise Ihres Lebens',
-    title: '10 Tage Enduro in Nepal',
-    items: ['Empfang vor Ort', 'Privater Shuttle', 'Inlandflüge'],
-    cta: 'Entdecken',
+    eyebrow: `Upper Mustang · ${TRIP.year}`,
+    title: 'Enduro-Reise nach Nepal',
+    items: ['Guide aus Verbier und lokales Team', 'Inlandflüge inklusive', `${TRIP.priceLabelDe} pro Person zu siebt`],
+    cta: 'Reise und Preise',
     href: pathFor('nepal', lang),
   },
 ];

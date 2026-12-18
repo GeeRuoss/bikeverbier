@@ -1,27 +1,31 @@
-// Voyage Népal : source unique des données commerciales.
-// Modifier ICI se répercute sur les pages FR, EN et DE (hero, repères, FAQ, schema Product).
-//
-// Décidé le 11.08.2026 puis affiché publiquement le 12.08 (reel Insta) : 5400 CHF,
-// 5 au 14 novembre 2026, 3 places. Le prix est « tout compris SAUF le vol international ».
-// ⚠ Quand une place part, mettre à jour `spots` (et `spotsLabel` suit tout seul).
-// ⚠ Penser à harmoniser la fiche Google Business, qui affiche encore 4900 CHF.
+import type { Lang } from './site';
+
+// Prix publics par personne. Le premier participant peut demander un voyage privé.
+const groupPrices = [
+  { size: 1, price: null },
+  { size: 2, price: 6720 },
+  { size: 3, price: 5860 },
+  { size: 4, price: 5040 },
+  { size: 5, price: 4720 },
+  { size: 6, price: 4480 },
+  { size: 7, price: 4160 },
+] as const;
+const currency = 'CHF';
+const lowest = groupPrices[6];
+
+export function money(amount: number, lang: Lang) {
+  const digits = amount.toLocaleString(lang === 'en' ? 'en-GB' : 'de-CH').replaceAll("'", '’');
+  return lang === 'fr' ? `${digits} ${currency}` : `${currency} ${digits}`;
+}
 
 export const TRIP = {
-  price: 5400,
-  currency: 'CHF',
-  spots: 3,
-  // validFrom : date de publication du prix (12.08.2026) ; priceValidUntil : date du départ (ISO pour le schema)
-  validFrom: '2026-08-12',
-  priceValidUntil: '2026-11-05',
-
-  datesLabel: '5 au 14 novembre 2026',
-  datesLabelEn: '5 to 14 November 2026',
-  priceLabel: '5400 CHF',
-  priceLabelEn: 'CHF 5,400',
-  spotsLabel: '3 places',
-  spotsLabelEn: '3 spots',
-  // Libellés DE (page /de/nepal/, 09.2026). Style suisse : « CHF 5400.- ».
-  datesLabelDe: '5. bis 14. November 2026',
-  priceLabelDe: 'CHF 5400.-',
-  spotsLabelDe: '3 Plätze',
+  year: 2027,
+  currency,
+  groupPrices,
+  price: lowest.price,
+  defaultSize: lowest.size,
+  priceLabel: money(lowest.price, 'fr'),
+  priceLabelEn: money(lowest.price, 'en'),
+  priceLabelDe: money(lowest.price, 'de'),
+  film: '4ukFqHzGKEI',
 } as const;
