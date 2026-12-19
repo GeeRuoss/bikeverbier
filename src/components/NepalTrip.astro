@@ -16,10 +16,9 @@ const G = SITE.gform;
 const url = SITE.domain + pathFor('nepal', lang);
 const groupOptions = TRIP.groupPrices.map(({ size, price }) => {
   const individual = price ? money(price, lang) : c.solo;
-  const total = price ? money(size * price, lang) : '';
-  const summary = price ? `${individual} ${c.person} · ${c.group} ${total}` : c.solo;
+  const summary = price ? `${individual} ${c.person}` : c.solo;
   const text = [c.waLead, `${c.riders} : ${size}`, summary].join('\n');
-  return { size, price, individual, total, summary, whatsapp: SITE.whatsapp + '?text=' + encodeURIComponent(text) };
+  return { size, price, individual, summary, whatsapp: SITE.whatsapp + '?text=' + encodeURIComponent(text) };
 });
 const initial = groupOptions.find(({ size }) => size === TRIP.defaultSize)!;
 const offers = groupOptions.filter(({ price }) => price !== null).map(({ price, size }) => ({
@@ -71,6 +70,7 @@ const lists = [
       <div class="story">
         <h2>{c.route}</h2>
         <p>{c.story}</p>
+        <p>{c.evening}</p>
         <details>
           <summary>{c.routeDetail}</summary>
           <ol>
@@ -123,7 +123,7 @@ const lists = [
             {groupOptions.map((opt) => (
               <div>
                 <input type="radio" name="riders" id={`riders-${opt.size}`} value={opt.size}
-                  checked={opt.size === initial.size} data-price={opt.individual} data-total={opt.total}
+                  checked={opt.size === initial.size} data-price={opt.individual} data-on-request={opt.price === null ? 'true' : undefined}
                   data-summary={opt.summary} data-whatsapp={opt.whatsapp} />
                 <label for={`riders-${opt.size}`}>{opt.size}</label>
               </div>
@@ -132,8 +132,8 @@ const lists = [
         </fieldset>
         <div class="amount" aria-live="polite" aria-atomic="true">
           <div><strong id="price-person">{initial.individual}</strong> <span data-unit>{c.person}</span></div>
-          <div class="aggregate"><span data-caption data-group={c.group} data-solo={c.soloLead}>{c.group}</span> <b id="price-total">{initial.total}</b></div>
         </div>
+        <p class="essentials">{c.essentials}</p>
         <div class="booking__next">
           <a class="action" href="#demande" data-enquire data-regular={c.contact} data-single={c.askSolo}>{c.contact}</a>
           <a class="scope-link" href="#extras">{c.noFlight}</a>
@@ -197,7 +197,6 @@ const lists = [
   const choices = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="riders"]'));
   const size = root.querySelector<HTMLSelectElement>('#trip-size')!;
   const recap = root.querySelector<HTMLOutputElement>('.recap')!;
-  const caption = root.querySelector<HTMLElement>('[data-caption]')!;
   const inquire = root.querySelector<HTMLAnchorElement>('[data-enquire]')!;
   const chats = document.querySelectorAll<HTMLAnchorElement>('a.wa, a[data-chat]');
   const langs = document.querySelectorAll<HTMLAnchorElement>('.nav .lang a');
@@ -208,12 +207,11 @@ const lists = [
     const choice = choices.find(input => input.value === value) ?? defaultChoice;
     choice.checked = true;
     size.value = choice.value;
-    const {price, total, summary, whatsapp} = choice.dataset;
+    const {price, summary, whatsapp, onRequest} = choice.dataset;
+    const solo = onRequest === 'true';
     root.querySelector('#price-person')!.textContent = price!;
-    root.querySelector('#price-total')!.textContent = total!;
-    root.querySelector<HTMLElement>('[data-unit]')!.hidden = !total;
-    caption.textContent = (total ? caption.dataset.group : caption.dataset.solo)!;
-    inquire.textContent = (total ? inquire.dataset.regular : inquire.dataset.single)!;
+    root.querySelector<HTMLElement>('[data-unit]')!.hidden = solo;
+    inquire.textContent = (solo ? inquire.dataset.single : inquire.dataset.regular)!;
     recap.value = summary!;
     recap.hidden = !(userChange || new URL(location.href).searchParams.has('riders'));
     root.querySelector<HTMLInputElement>('input[name="tarif"]')!.value = summary!;
@@ -334,8 +332,9 @@ const lists = [
     align-items: center;
   }
   .story { grid-area: story; padding: 1rem clamp(.5rem, 4vw, 4rem) 1rem 0; }
-  .story h2 { font-size: clamp(1.55rem, 2.6vw, 2.3rem); }
+  .story h2 { font-size: clamp(1.5rem, 2.6vw, 2.3rem); }
   .story > p, .guide > p { margin-top: 1.15rem; }
+  .story > p + p { margin-top: .85rem; }
   .story details { margin-top: 1.25rem; }
   .itinerary img { display: block; width: 100%; object-fit: cover; border-radius: var(--round); }
   .cliffs { grid-area: cliffs; position: relative; }
@@ -392,8 +391,7 @@ const lists = [
   }
   .amount { display: flex; flex-direction: column; justify-content: center; font-size: 1rem; }
   #price-person { font-weight: 670; letter-spacing: -.03em; font-size: clamp(1.35rem, 2vw, 1.65rem); line-height: 1.3; white-space: nowrap; }
-  .aggregate { color: #465d61; }
-  .aggregate b { font-weight: 650; white-space: nowrap; }
+  .essentials { margin-top: -.75rem; color: #415356; font-size: 1rem; line-height: 1.45; }
   .action {
     display: inline-flex; justify-content: center; font-size: 1.05rem; font-weight: 700; letter-spacing: -.025em;
     background: var(--bright); border: none; border-radius: var(--radius-pill); color: #08242a;
@@ -447,6 +445,9 @@ const lists = [
     h1 { margin-bottom: auto; font-size: clamp(3rem, min(17vw, 10svh), 6.2rem); }
     .summary { margin-top: 6rem; }
     .explore { margin-top: 1rem; gap: clamp(1.25rem, 7vw, 2.25rem); }
+  }
+  @media (min-width: 761px) and (max-width: 850px) {
+    .story { padding-right: .75rem; }
   }
   @media (max-width: 760px) {
     .itinerary { grid-template-columns: 2fr 3fr; grid-template-areas: 'story story' 'cliffs cliffs' 'temple ride'; }
