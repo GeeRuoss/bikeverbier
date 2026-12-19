@@ -1,6 +1,6 @@
 import type { Lang } from '../data/site';
 
-// Chaînes de la "coque" partagée (nav, footer, formulaire, boutons récurrents).
+// Chaînes de la "coque" partagée (nav, footer, contact, boutons récurrents).
 // Le contenu propre à chaque page reste dans le fichier de la page.
 // DE : orthographe suisse (ss, jamais ß), vouvoiement.
 export const UI = {
@@ -37,16 +37,15 @@ export const UI = {
       },
     },
     contact: {
-      title: 'Découvrez Verbier avec les locaux !',
-      lead: "N'hésitez pas à nous appeler même en cas de demandes ou de conseils pour la région !",
-      name: 'Nom',
-      email: 'Email',
-      phone: 'Téléphone (optionnel)',
-      request: 'Demande (optionnel)',
-      requestOptions: ['Teambuilding', 'Rando Gourmande', 'Tour Guidé', 'Cours Privé', 'Nepal'],
-      message: 'Message',
-      submit: 'Ça roule !',
-      sent: 'Merci ! Votre message a bien été envoyé.',
+      heading: 'Écrivez à nos guides',
+      hint: 'Indiquez vos dates, le nombre de personnes et votre niveau à vélo.',
+      teamHint: 'Indiquez la date, la taille du groupe et vos envies pour cette journée.',
+      ride: 'Bonjour, j’aimerais organiser une sortie à vélo à Verbier.',
+      team: 'Bonjour, j’aimerais organiser une sortie d’entreprise à Verbier.',
+      write: 'Par e-mail',
+      copy: 'Copier',
+      copied: 'Copié !',
+      manual: 'Copier manuellement',
     },
     shared: {
       speak: 'Nous parlons',
@@ -91,16 +90,15 @@ export const UI = {
       },
     },
     contact: {
-      title: 'Discover Verbier with the locals!',
-      lead: 'Feel free to call us even for inquiries or advice about the region!',
-      name: 'Name',
-      email: 'Email',
-      phone: 'Telephone (optional)',
-      request: 'Request (optional)',
-      requestOptions: ['Team Building', 'Gourmet Hiking', 'Guided Tour', 'Private Lesson', 'Nepal'],
-      message: 'Message',
-      submit: "Let's roll!",
-      sent: 'Thank you! Your message has been sent.',
+      heading: 'Message our guides',
+      hint: 'Tell us your preferred dates, group size and riding level.',
+      teamHint: 'Tell us your preferred date, team size and what you have in mind.',
+      ride: 'Hi, I’d like to plan a ride in Verbier.',
+      team: 'Hi, I’d like to plan a team outing in Verbier.',
+      write: 'Email us',
+      copy: 'Copy',
+      copied: 'Copied!',
+      manual: 'Copy manually',
     },
     shared: {
       speak: 'We speak',
@@ -145,16 +143,15 @@ export const UI = {
       },
     },
     contact: {
-      title: 'Entdecken Sie Verbier mit Einheimischen!',
-      lead: 'Rufen Sie uns gerne an, auch für Fragen oder Tipps zur Region!',
-      name: 'Name',
-      email: 'E-Mail',
-      phone: 'Telefon (optional)',
-      request: 'Anfrage (optional)',
-      requestOptions: ['Teambuilding', 'Genusstour', 'Geführte Tour', 'Privatkurs', 'Nepal'],
-      message: 'Nachricht',
-      submit: 'Los geht’s!',
-      sent: 'Danke! Ihre Nachricht wurde gesendet.',
+      heading: 'Unseren Guides schreiben',
+      hint: 'Nennen Sie uns Ihre Wunschdaten, die Gruppengrösse und Ihr Fahrniveau.',
+      teamHint: 'Wann möchten Sie kommen, wie gross ist Ihr Team und was möchten Sie erleben?',
+      ride: 'Guten Tag, ich möchte eine Biketour in Verbier planen.',
+      team: 'Guten Tag, ich möchte einen Teamausflug in Verbier planen.',
+      write: 'Per E-Mail',
+      copy: 'Kopieren',
+      copied: 'Kopiert!',
+      manual: 'Manuell kopieren',
     },
     shared: {
       speak: 'Wir sprechen',

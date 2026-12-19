@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ContactForm from '../components/ContactForm.astro';
+import DirectContact from '../components/DirectContact.astro';
 import CallLink from '../components/CallLink.astro';
 import { IMG, BADGES } from '../data/images';
 import { SITE } from '../data/site';
@@ -64,7 +64,7 @@ const personsLd = {
   lang={lang}
   routeKey="contact"
   title="Réserver un Guide VTT à Verbier | Contact Bikeverbier.ch"
-  description="Réservez votre guide VTT à Verbier par téléphone, WhatsApp ou formulaire, réponse sous 24 h. Guides Swiss Cycling nés à Verbier, en 4 langues."
+  description="Réservez votre guide VTT à Verbier par téléphone, WhatsApp ou e-mail, réponse sous 24 h. Guides Swiss Cycling nés à Verbier, en 4 langues."
 >
   <section class="section contact-hero contact-hero--top">
     <div class="container contact-split">
@@ -76,7 +76,7 @@ const personsLd = {
         <p style="margin-top:1.75rem"><CallLink /></p>
       </div>
       <div>
-        <ContactForm lang={lang} subject="Message · Bikeverbier.ch" card />
+        <DirectContact lang={lang} subject="Message · Bikeverbier.ch" />
       </div>
     </div>
   </section>

@@ -1,0 +1,59 @@
+---
+import { SITE, type Lang } from '../data/site';
+import { t } from '../i18n/ui';
+import ContactAddress from './ContactAddress.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  subject: string;
+  team?: boolean;
+}
+const { lang, subject, team = false } = Astro.props;
+const c = t(lang).contact;
+const body = encodeURIComponent(team ? c.team : c.ride);
+const mail = 'mailto:' + SITE.contactEmail + '?subject=' + encodeURIComponent(subject) + '&body=' + body;
+---
+
+<div class="direct-contact">
+  <h2>{c.heading}</h2>
+  <p>{team ? c.teamHint : c.hint}</p>
+  <div class="channels">
+    <a class="btn btn--dark" href={mail}>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="3" /><path d="m3 6 9 7 9-7" />
+      </svg>
+      {c.write}
+    </a>
+    <a class="btn chat" href={SITE.whatsapp + '?text=' + body} target="_blank" rel="noopener noreferrer">
+      <Icon name="whatsapp" size={22} /> WhatsApp
+    </a>
+  </div>
+  <ContactAddress lang={lang} />
+</div>
+
+<script>
+  const panel = document.querySelector('.direct-contact');
+  const bubble = document.querySelector('a.wa');
+  if (panel && bubble && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      bubble.classList.toggle('contact-in-view', entry.isIntersecting);
+    });
+    observer.observe(panel);
+  }
+</script>
+
+<style>
+  :global(.wa.contact-in-view) { visibility: hidden; }
+  .direct-contact {
+    min-width: 0; max-width: 42rem; background: var(--white); color: var(--ink);
+    padding: clamp(1.25rem, 3.5vw, 2.75rem); border-radius: var(--radius-sheet);
+    box-shadow: 0 14px 40px rgb(0 0 0 / 8%);
+  }
+  h2 { font: 720 clamp(1.45rem, 2.25vw, 2rem)/1.13 var(--font-body); letter-spacing: -.035em; }
+  p { margin-top: .8rem; font-size: 1.05rem; color: #394745; }
+  .channels { margin: 1.6rem 0 1rem; display: flex; flex-wrap: wrap; gap: .7rem; }
+  .channels a { flex: 1 1 10.5rem; min-height: 54px; padding: .8rem; justify-content: center; gap: .5rem; text-align: center; }
+  .chat { background: #e3f6f2; color: #104943; }
+  a:focus-visible { outline: 3px solid #17655e; outline-offset: 3px; }
+</style>

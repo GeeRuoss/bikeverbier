@@ -1,0 +1,51 @@
+---
+import { SITE, type Lang } from '../data/site';
+import { t } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t(lang).contact;
+---
+
+<div class="contact-address">
+  <span>{SITE.contactEmail}</span>
+  <button type="button" hidden data-copy-address data-ok={c.copied} data-fallback={c.manual} aria-live="polite">{c.copy}</button>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-address]')) {
+    const address = button.previousElementSibling;
+    if (!address || !navigator.clipboard?.writeText) continue;
+    button.hidden = false;
+    const label = button.textContent;
+    let timer: number;
+    button.addEventListener('click', async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(address.textContent!.trim());
+        button.textContent = button.dataset.ok!;
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(address);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        button.textContent = button.dataset.fallback!;
+      }
+      timer = window.setTimeout(() => { button.textContent = label; }, 3200);
+    });
+  }
+</script>
+
+<style>
+  .contact-address {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+    gap: 0 .85rem; min-width: 0; color: #143632; font-weight: 550;
+  }
+  span { overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+  button {
+    color: #17655e; background: transparent; border: 0; font: inherit; cursor: pointer;
+    min-height: 44px; padding: .25rem; text-decoration: underline; text-underline-offset: .2em;
+  }
+  button:hover { color: var(--ink); }
+</style>

@@ -9,27 +9,7 @@ export const SITE = {
   instagram: 'https://www.instagram.com/bikeverbier.ch',
   // Fiche Google Maps (Google Business Profile « Bikeverbier.ch », 5,0 étoiles).
   googleMaps: 'https://www.google.com/maps/place/Bikeverbier.ch',
-  // Adresse de contact « publique » (non affichée sur le site actuellement).
   contactEmail: 'info@bikeverbier.ch',
-  // Réception des formulaires : Google Form « Messages du site bikeverbier.ch »
-  // (compte ruosscommunication@gmail.com : notification e-mail à chaque envoi, réponses archivées dans le Form).
-  // Remplace Formsubmit qui ne livrait plus aucun e-mail (constat du 10.07.2026).
-  gform: {
-    action:
-      'https://docs.google.com/forms/d/e/1FAIpQLSeo0alF7RVWsZicCxORhdwGnJn-NHTStzOk7FtO10VwlLGLJg/formResponse',
-    // Identifiants des questions du Google Form.
-    name: 'entry.2005620554',
-    email: 'entry.1045781291',
-    message: 'entry.1065046570',
-    phone: 'entry.1166974658',
-    // « Demande » : type de demande choisi, ou sujet fixe de la page (ex-_subject Formsubmit).
-    request: 'entry.839337160',
-    // Question obligatoire ajoutée le 25.07.2026 contre le spam de bots qui postent
-    // directement sur l'URL Google (sans passer par le site) : ils ignorent ce champ,
-    // Google rejette leur envoi côté serveur (question obligatoire manquante).
-    antibot: 'entry.493290698',
-    antibotValue: 'Envoyé depuis le site',
-  },
   credits: {
     by: 'Ruoss! Communication',
     photos: 'Tiffany Troillet Photography',
@@ -67,6 +47,3 @@ export function pathFor(key: RouteKey, lang: Lang): string {
   const r = ROUTES.find((x) => x.key === key);
   return r ? r[lang] : '/';
 }
-
-// Pages de remerciement après envoi d'un formulaire (hors ROUTES : autonomes, noindex).
-export const THANKS: Record<Lang, string> = { fr: '/merci/', en: '/en/thank-you/', de: '/de/danke/' };

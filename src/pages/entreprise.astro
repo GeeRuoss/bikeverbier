@@ -7,7 +7,7 @@
 import Layout from '../layouts/Layout.astro';
 import CtaButton from '../components/CtaButton.astro';
 import CallLink from '../components/CallLink.astro';
-import ContactForm from '../components/ContactForm.astro';
+import DirectContact from '../components/DirectContact.astro';
 import ContactBand from '../components/ContactBand.astro';
 import CrossLinks from '../components/CrossLinks.astro';
 import Icon from '../components/Icon.astro';
@@ -207,7 +207,7 @@ const faqLd = {
         <div class="card__body" data-reveal>
           <p class="eyebrow">Formulaire</p>
           <h2 class="h2">Téléchargez le <span class="teal">formulaire</span></h2>
-          <p style="color:var(--gray-text)">Remplissez-le et envoyez-le-nous par WhatsApp au +41 77 450 67 26, ou utilisez simplement le <a href="#contact">formulaire en bas de page</a>. On s'occupe du reste.</p>
+          <p style="color:var(--gray-text)">Remplissez-le et envoyez-le-nous par WhatsApp au +41 77 450 67 26, ou <a href="#contact">écrivez-nous directement</a>.</p>
           <CtaButton href={formUrl} label="Télécharger le PDF" variant="dark" external />
         </div>
       </article>
@@ -239,7 +239,7 @@ const faqLd = {
       lead="Dites-nous ce que vous imaginez, on s'occupe de toute l'organisation."
       id="contact"
     >
-      <ContactForm lang={lang} subject="Demande Teambuilding · Bikeverbier.ch" card />
+      <DirectContact lang={lang} subject="Demande Teambuilding · Bikeverbier.ch" team />
     </ContactBand>
 
     <CrossLinks

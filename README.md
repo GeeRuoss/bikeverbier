@@ -21,7 +21,7 @@ On reprend **les URLs à l'identique**. Zéro redirection nécessaire, zéro per
 | `/contact/` | `/en/contact/` | `/de/kontakt/` |
 | `/merci/` | `/en/thank-you/` | `/de/danke/` |
 
-Les routes vivent dans `src/data/site.ts` (ROUTES, THANKS). Les textes de la coque (nav, footer, formulaire) dans `src/i18n/ui.ts`, les avis dans `src/data/reviews.ts`. Ajouter une page = un fichier par langue + une ligne dans ROUTES.
+Les routes vivent dans `src/data/site.ts` (ROUTES). Les textes de la coque (nav, footer, contact) dans `src/i18n/ui.ts`, les avis dans `src/data/reviews.ts`. Ajouter une page = un fichier par langue + une ligne dans ROUTES.
 
 Photos libres de droits (Wikimedia Commons, 22.09.2026) : `public/img/libre/` en WebP, copies 2000 px dans `src/assets/photos-libres/`, registre et page de crédits obligatoire (`src/data/credits.ts`, `/credits/`). Anciennes URLs `/semaine-guidechalet` (FR/EN) redirigées vers les pages guide (meta refresh Astro).
 
@@ -30,8 +30,8 @@ Photos libres de droits (Wikimedia Commons, 22.09.2026) : `public/img/libre/` en
 - Générer un `sitemap.xml` (index + `sitemap_fr-FR.xml` + `sitemap_en-GB.xml`) et un `robots.txt`.
 - Garder les hreflang FR/EN entre pages équivalentes.
 
-## Formulaire de contact
-Le formulaire actuel passe par Framer. Le refaire en **Formsubmit** (gratuit, comme brief-ruoss) ou Web3Forms. Champs : Nom, Email, Téléphone (opt), Demande (select : Teambuilding / Rando Gourmande / Tour Guidé / Nepal), Message. Plus honeypot anti-bot.
+## Contact direct
+Les pages Contact, Entreprise et Népal proposent un e-mail à info@bikeverbier.ch et un lien WhatsApp en français, anglais et allemand. Le visiteur valide l’envoi dans son application. Le clic ne confirme pas la livraison. Le Népal reprend la taille du groupe et le tarif par personne sélectionnés. Sans application mail, l’adresse peut être copiée. Les anciennes pages de remerciement restent hors navigation.
 
 Bouton WhatsApp flottant → `https://wa.me/41774506726`.
 Tel : `+41 77 450 67 26`.

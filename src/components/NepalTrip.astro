@@ -1,24 +1,34 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Icon from './Icon.astro';
+import ContactAddress from './ContactAddress.astro';
 import CrossLinks from './CrossLinks.astro';
-import { SITE, THANKS, pathFor, type Lang } from '../data/site';
+import { SITE, pathFor, type Lang } from '../data/site';
 import { TRIP, money } from '../data/nepal';
 import { IMG } from '../data/images';
-import { t } from '../i18n/ui';
 import { nepalCopy } from '../i18n/nepalCopy';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = nepalCopy(lang);
-const ui = t(lang);
-const G = SITE.gform;
+const mailLink = (body: string) =>
+  `mailto:${SITE.contactEmail}?subject=${encodeURIComponent(c.request)}&body=${encodeURIComponent(body)}`;
+const genericMail = mailLink(c.waLead);
 const url = SITE.domain + pathFor('nepal', lang);
 const groupOptions = TRIP.groupPrices.map(({ size, price }) => {
   const individual = price ? money(price, lang) : c.solo;
   const summary = price ? `${individual} ${c.person}` : c.solo;
-  const text = [c.waLead, `${c.riders} : ${size}`, summary].join('\n');
-  return { size, price, individual, summary, whatsapp: SITE.whatsapp + '?text=' + encodeURIComponent(text) };
+  const details = [
+    price ? c.waLead : c.soloLead,
+    '',
+    `${c.riders} · ${size}`,
+    `${c.quote} · ${summary}`,
+  ];
+  return {
+    size, price, individual, summary,
+    whatsapp: SITE.whatsapp + '?text=' + encodeURIComponent(details.join('\n')),
+    mail: mailLink(details.join('\r\n')),
+  };
 });
 const initial = groupOptions.find(({ size }) => size === TRIP.defaultSize)!;
 const offers = groupOptions.filter(({ price }) => price !== null).map(({ price, size }) => ({
@@ -124,7 +134,7 @@ const lists = [
               <div>
                 <input type="radio" name="riders" id={`riders-${opt.size}`} value={opt.size}
                   checked={opt.size === initial.size} data-price={opt.individual} data-on-request={opt.price === null ? 'true' : undefined}
-                  data-summary={opt.summary} data-whatsapp={opt.whatsapp} />
+                  data-summary={opt.summary} data-whatsapp={opt.whatsapp} data-mail={opt.mail} />
                 <label for={`riders-${opt.size}`}>{opt.size}</label>
               </div>
             ))}
@@ -139,7 +149,7 @@ const lists = [
           <a class="scope-link" href="#extras">{c.noFlight}</a>
         </div>
         <noscript>
-          <style is:inline>.journey .sizes,.journey .amount,.journey .cform {display:none} .journey .booking {display:block}</style>
+          <style is:inline>.journey .sizes,.journey .amount {display:none} .journey .booking {display:block}</style>
           <h2>{c.prices}</h2>
           {groupOptions.map((opt) => <p>{opt.size} · {opt.summary}</p>)}
         </noscript>
@@ -147,7 +157,7 @@ const lists = [
     </section>
 
     <section id="demande" class="enquire block">
-      <div class="wrap form-grid">
+      <div class="wrap contact-grid">
         <div class="guide">
           <h2>{c.formTitle}</h2>
           <p>{c.formLead}</p>
@@ -158,28 +168,17 @@ const lists = [
           <a href={SITE.phoneHref}><Icon name="phone" />{SITE.phoneDisplay}</a>
           <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" data-chat><Icon name="whatsapp" />{c.waLink}</a>
         </div>
-        <form class="cform cform--card" action={G.action} method="POST" data-next={THANKS[lang]} data-message={G.message}>
-          <input type="hidden" name={G.request} value={c.request} />
-          <input type="hidden" name="trip" data-label={c.country} value={TRIP.year} />
-          <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off" />
-          <input type="hidden" name={G.antibot} value={G.antibotValue} />
-          <div class="cform__row">
-            <label>{ui.contact.name}<input type="text" name={G.name} required autocomplete="name" /></label>
-            <label>{ui.contact.email}<input type="email" name={G.email} required autocomplete="email" /></label>
+        <div class="trip-mail">
+          <div class="trip-choice" hidden>
+            <label for="trip-size">{c.riders}</label>
+            <select id="trip-size" name="riders">
+              {groupOptions.map(({ size }) => <option value={size} selected={size === initial.size}>{size}</option>)}
+            </select>
+            <output class="recap" for="trip-size"></output>
           </div>
-          <div class="cform__row">
-            <label>{ui.contact.phone}<input type="tel" name={G.phone} autocomplete="tel" /></label>
-            <label>{c.riders}
-              <select id="trip-size" name="riders" data-label={c.riders}>
-                {groupOptions.map(({ size }) => <option value={size} selected={size === initial.size}>{size}</option>)}
-              </select>
-            </label>
-          </div>
-          <output class="recap" for="trip-size" hidden></output>
-          <input type="hidden" name="tarif" data-label={c.quote} />
-          <label>{c.message}<textarea name={G.message} rows="3"></textarea></label>
-          <button type="submit" class="action">{c.send}</button>
-        </form>
+          <a class="action" href={genericMail} data-trip-mail>{c.write}</a>
+          <ContactAddress lang={lang} />
+        </div>
       </div>
     </section>
     <CrossLinks lang={lang} links={(['guide', 'itineraires', 'contact'] as const).map((key,i) => ({href: pathFor(key, lang), label: c.cross[i]}))} />
@@ -198,23 +197,23 @@ const lists = [
   const size = root.querySelector<HTMLSelectElement>('#trip-size')!;
   const recap = root.querySelector<HTMLOutputElement>('.recap')!;
   const inquire = root.querySelector<HTMLAnchorElement>('[data-enquire]')!;
+  const mail = root.querySelector<HTMLAnchorElement>('[data-trip-mail]')!;
   const chats = document.querySelectorAll<HTMLAnchorElement>('a.wa, a[data-chat]');
   const langs = document.querySelectorAll<HTMLAnchorElement>('.nav .lang a');
   const defaultChoice = choices.find(input => input.defaultChecked)!;
 
-  // Une seule sélection pour le devis, le récapitulatif, le formulaire et le lien partageable.
+  // Une seule sélection pour le devis, le récapitulatif, les contacts et le lien partageable.
   function selectGroup(value: string | null, userChange = false) {
     const choice = choices.find(input => input.value === value) ?? defaultChoice;
     choice.checked = true;
     size.value = choice.value;
-    const {price, summary, whatsapp, onRequest} = choice.dataset;
+    const {price, summary, whatsapp, onRequest, mail: mailto} = choice.dataset;
     const solo = onRequest === 'true';
     root.querySelector('#price-person')!.textContent = price!;
     root.querySelector<HTMLElement>('[data-unit]')!.hidden = solo;
     inquire.textContent = (solo ? inquire.dataset.single : inquire.dataset.regular)!;
     recap.value = summary!;
-    recap.hidden = !(userChange || new URL(location.href).searchParams.has('riders'));
-    root.querySelector<HTMLInputElement>('input[name="tarif"]')!.value = summary!;
+    mail.href = mailto!;
     if (userChange && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       root.querySelector('.amount')?.animate(
         [{ opacity: .55, transform: 'translateY(3px)' }, { opacity: 1, transform: 'translateY(0)' }],
@@ -237,6 +236,7 @@ const lists = [
   size.addEventListener('change', () => selectGroup(size.value, true));
   const restore = () => selectGroup(new URL(location.href).searchParams.get('riders'));
   restore();
+  root.querySelector<HTMLElement>('.trip-choice')!.hidden = false;
   window.addEventListener('pageshow', restore);
   window.addEventListener('popstate', restore);
 
@@ -349,7 +349,7 @@ const lists = [
   .temple { grid-area: temple; }
   .ride { grid-area: ride; object-position: 28% 50%; }
 
-  .plan, .form-grid { display: grid; gap: clamp(1.8rem, 6vw, 6rem); }
+  .plan, .contact-grid { display: grid; gap: clamp(1.8rem, 6vw, 6rem); }
   .plan { align-items: start; padding-bottom: clamp(3rem, 6.2vw, 5.5rem); }
   .schedule { display: flex; gap: .75rem; margin: 1.5rem 0; color: var(--ocean); font-weight: 620; }
   .schedule :global(svg) { flex: none; margin-top: .13rem; }
@@ -407,14 +407,23 @@ const lists = [
   .guide__person { margin: 1.7rem 0 1rem; gap: 1rem; }
   .guide__person img { object-fit: cover; object-position: center; border-radius: 50%; }
   .guide a { width: fit-content; min-height: 48px; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
-  .form-grid > *, .cform label, .cform__row, .cform input, .cform textarea, .cform select { min-width: 0; }
-  .cform label { font-size: 1rem; color: var(--night); letter-spacing: 0; }
-  .cform :is(input, textarea, select) { border-color: #829796; }
-  .cform :is(input, textarea, select):focus { border-color: var(--ocean); }
-  .cform .action { background: var(--night); color: white; }
-  .cform .action:focus-visible { outline-color: var(--ocean); }
-  .cform .action:hover { background: var(--ocean); }
-  .recap { color: var(--ocean); font-size: 1rem; font-weight: 600; }
+  .contact-grid { align-items: center; }
+  .trip-mail {
+    min-width: 0; display: grid; gap: 1rem; padding: clamp(1rem, 3.2vw, 2.5rem);
+    background: white; border-radius: var(--round);
+  }
+  .trip-choice:not([hidden]) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center; column-gap: .75rem; font-weight: 650;
+  }
+  .trip-choice select {
+    min-width: 4.5rem; min-height: 44px; padding-inline: .75rem; font: inherit;
+    border: 1px solid #829796; border-radius: .65rem; background: white; color: var(--night);
+  }
+  .trip-choice select:focus-visible, .trip-mail .action:focus-visible { outline: 3px solid var(--ocean); outline-offset: 3px; }
+  .trip-mail .action { background: var(--night); color: white; text-align: center; }
+  .trip-mail .action:hover { background: var(--ocean); }
+  .recap { grid-column: 1 / -1; margin-top: .5rem; color: var(--ocean); font-size: 1rem; font-weight: 600; }
   #film { width: min(90vw, 145svh); max-width: 1280px; background: none; padding: 0; color: white; border: none; margin: auto; }
   #film::backdrop { background: #07171cee; }
   #film button { display: grid; place-items: center; margin: 0 0 .75rem auto; width: 46px; height: 46px; border: 0; border-radius: 50%; }
@@ -455,7 +464,6 @@ const lists = [
     .cliffs img { height: auto; }
     .temple, .ride { height: 38vw; }
     .temple { object-position: 62% 50%; }
-    .cform { padding: 1.4rem 1.1rem; }
     .guide__person { margin: 1.3rem 0 .65rem; }
     .guide__person img { width: 64px; height: 64px; }
     .action { font-size: 1rem; }
@@ -476,11 +484,8 @@ const lists = [
   @media (min-width: 851px) {
     .plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .booking { margin-top: 1.6rem; }
-    .form-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }
+    .contact-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }
     .guide { padding-block: 1.6rem; }
-  }
-  @media (min-width: 851px) and (max-width: 999px) {
-    .cform__row { grid-template-columns: minmax(0,1fr); }
   }
   @media (min-width: 901px) and (max-width: 1080px) {
     :global(body:has(.journey) .nav__menu) { gap: 1rem; }
