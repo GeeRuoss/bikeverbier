@@ -12,13 +12,18 @@ const { lang, alt = false } = Astro.props;
 const reviews = REVIEWS[lang];
 const heading = t(lang).shared.reviewsTitle;
 const eyebrow = t(lang).shared.reviewsEyebrow;
+const [more, less] = {
+  fr: ['Lire les autres avis', 'Réduire les avis'],
+  en: ['Read more reviews', 'Show fewer reviews'],
+  de: ['Weitere Bewertungen', 'Weniger Bewertungen'],
+}[lang];
 ---
 
 <section class={`section ${alt ? 'section--alt' : ''}`}>
   <div class="container">
     <p class="eyebrow center">{eyebrow}</p>
     <h2 class="h2 center" style="margin-bottom:2.5rem">{heading}</h2>
-    <div class="reviews">
+    <div class="reviews" id="reviews">
       {
         reviews.map((r) => (
           <figure class="review" data-reveal>
@@ -29,5 +34,43 @@ const eyebrow = t(lang).shared.reviewsEyebrow;
         ))
       }
     </div>
+    <button class="reviews-toggle" type="button" aria-controls="reviews" aria-expanded="false" data-more={more} data-less={less} hidden>
+      {more}
+    </button>
   </div>
 </section>
+
+<script>
+  const reviews = document.querySelector('#reviews');
+  const toggle = document.querySelector<HTMLButtonElement>('.reviews-toggle');
+  if (reviews && toggle && reviews.children.length > 1) {
+    toggle.hidden = false;
+    reviews.classList.add('compact');
+    toggle.addEventListener('click', () => {
+      const compact = reviews.classList.toggle('compact');
+      toggle.setAttribute('aria-expanded', String(!compact));
+      toggle.textContent = (compact ? toggle.dataset.more : toggle.dataset.less)!;
+      if (compact) toggle.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
+  }
+</script>
+
+<style>
+  .reviews-toggle { display: none; }
+  @media (max-width: 767px) {
+    .reviews.compact .review:not(:first-child) { display: none; }
+    .reviews-toggle:not([hidden]) {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      min-height: 44px;
+      margin: 1rem auto 0;
+      background: none;
+      border: 0;
+      color: #126963;
+      font-weight: 650;
+    }
+    .reviews-toggle::after { content: '+'; font-size: 1.3rem; }
+    .reviews-toggle[aria-expanded="true"]::after { content: '−'; }
+  }
+</style>

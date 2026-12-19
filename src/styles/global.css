@@ -369,6 +369,68 @@ button {
   }
 }
 
+.card__summary {
+  max-width: 38ch;
+  color: var(--gray-text);
+  font-size: clamp(1rem, 1.45vw, 1.2rem);
+}
+body:has(.nav[data-open]) .wa,
+body:has(.cform:focus-within) .wa {
+  visibility: hidden;
+}
+@media (max-width: 767px) {
+  .hero {
+    height: auto;
+    min-height: max(34rem, 96svh);
+    position: relative;
+  }
+  .hero__inner {
+    min-width: 0;
+    padding-block: 6.7rem 6.4rem;
+  }
+  .h1 {
+    font-size: clamp(1.7rem, 8.6vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+  .hero__bg--ebike {
+    object-position: 79% center;
+  }
+  .hero::after {
+    background: linear-gradient(180deg, #041b260f, #02142193 44%, #03162180 68%, #07233838);
+  }
+  .hero .teal {
+    color: #75e1d8;
+  }
+  .hero-actions {
+    gap: .65rem 1.1rem;
+    margin-top: 1.35rem;
+  }
+  .hero-actions .call-link {
+    min-height: 44px;
+  }
+  .section {
+    padding-block: 2.6rem;
+  }
+  .section--intro {
+    padding-bottom: 0;
+  }
+  .cards:has(.card__summary) {
+    gap: 2.25rem;
+  }
+  .card:has(.card__summary) {
+    gap: 1rem;
+  }
+  .card:has(.card__summary) .card__img {
+    aspect-ratio: 16 / 9;
+  }
+  .card:has(.card__summary) .card__body {
+    gap: .55rem;
+  }
+  .card:has(.card__summary) .btn {
+    margin-top: .25rem;
+  }
+}
+
 /* ---------- Compteurs ---------- */
 .counters {
   display: grid;

@@ -2,7 +2,7 @@
 // Page « Sortie e-bike à Verbier » (FR), créée le 22.09.2026. Guillermo : sur « ebike verbier »,
 // les gens cherchent un guide ou des tours e-bike, pas une location. Cette page cible donc
 // e-bike verbier, sortie e-bike verbier, vélo électrique verbier, e-bike tour verbier.
-// Visuelle et joueuse : compteurs, sélecteur « quelle sortie pour vous ? », icônes, peu de texte.
+// Visuelle et joueuse : sélecteur « quelle sortie pour vous ? », icônes, peu de texte.
 import Layout from '../layouts/Layout.astro';
 import CtaButton from '../components/CtaButton.astro';
 import CallLink from '../components/CallLink.astro';
@@ -13,13 +13,6 @@ import { IMG } from '../data/images';
 import { SITE, pathFor } from '../data/site';
 
 const lang = 'fr' as const;
-
-const stats = [
-  { n: 500, label: 'km de parcours VTT', icon: 'route' },
-  { n: 12, label: "restaurants d'altitude", icon: 'utensils' },
-  { n: 125, label: "CHF l'e-bike, la journée", icon: 'battery' },
-  { n: 80, label: 'CHF minimum, le guide par personne', icon: 'users' },
-];
 
 // Trois sorties types. Le guide adapte toujours au groupe : ce sont des repères, pas un menu figé.
 const sorties = [
@@ -90,33 +83,21 @@ const faqLd = {
 <Layout
   lang={lang}
   routeKey="ebike"
-  title="Sortie E-bike à Verbier | Tours guidés en vélo électrique, dès 80.- | Bikeverbier.ch"
-  description="Sorties e-bike guidées à Verbier par des guides nés ici : Val de Bagnes, restaurants d'altitude, rando gourmande. Dès 80.- par personne, e-bike 125.- la journée."
+  title="Sortie E-bike à Verbier | Tours guidés en vélo électrique | Bikeverbier.ch"
+  description="Sorties e-bike guidées à Verbier par des guides nés ici : Val de Bagnes, restaurants d'altitude, rando gourmande."
   ogImage={IMG.heroEbike}
 >
   <section class="hero">
-    <img class="hero__bg" src={IMG.heroEbike} alt="Trois riders en e-bike sur les hauteurs de Verbier, le village en contrebas" width="1600" height="1066" fetchpriority="high" />
+    <img class="hero__bg hero__bg--ebike" src={IMG.heroEbike} alt="Trois riders en e-bike sur les hauteurs de Verbier, le village en contrebas" width="1600" height="1066" fetchpriority="high" />
     <div class="hero__inner container">
       <p class="eyebrow" style="color:#fff">E-bike à Verbier · sorties guidées</p>
-      <h1 class="h1" data-wipe>Verbier en e-bike, <span class="teal">sans forcer</span></h1>
+      <h1 class="h1" data-wipe>Verbier en e‑bike, <span class="teal">sans forcer</span></h1>
       <p class="lead">Alpages, villages et restaurants d'altitude en vélo électrique, avec des guides nés à Verbier.</p>
       <div class="hero-actions"><CtaButton href={SITE.whatsapp} label="Réserver une sortie" variant="light" external /><CallLink /></div>
     </div>
   </section>
 
   <div class="sheet">
-    <section class="section section--alt">
-      <div class="container counters">
-        {stats.map((c) => (
-          <div data-reveal>
-            <div class="counter__icon icon-badge"><Icon name={c.icon} size={26} /></div>
-            <div class="counter__num"><span data-count={c.n}>{c.n}</span></div>
-            <div class="counter__label">{c.label}</div>
-          </div>
-        ))}
-      </div>
-    </section>
-
     <section class="section container" data-picker>
       <div class="center">
         <p class="eyebrow">À vous de choisir</p>

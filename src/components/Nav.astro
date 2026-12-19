@@ -23,11 +23,11 @@ const mobileOnly: RouteKey[] = ['location'];
       <img class="brand__logo" src="/brand/logo.svg" alt="Bikeverbier.ch" width="104" height="40" />
     </a>
 
-    <button class="burger" aria-label="Menu" aria-expanded="false" data-burger>
+    <button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="main-menu" data-burger>
       <span></span><span></span><span></span>
     </button>
 
-    <nav class="nav__menu" data-menu>
+    <nav class="nav__menu" id="main-menu" data-menu>
       <ul class="nav__links">
         {
           navItems.map((key) => (
@@ -193,9 +193,14 @@ const mobileOnly: RouteKey[] = ['location'];
   @media (max-width: 900px) {
     .burger {
       display: flex;
+      min-height: 44px;
+      justify-content: center;
     }
     .nav__menu {
       position: absolute;
+      visibility: hidden;
+      max-height: calc(100dvh - 110px);
+      overflow-y: auto;
       inset: calc(100% + 0.6rem) 0 auto 0;
       flex-direction: column;
       align-items: stretch;
@@ -215,20 +220,28 @@ const mobileOnly: RouteKey[] = ['location'];
       transform: none;
       opacity: 1;
       pointer-events: auto;
+      visibility: visible;
     }
     .nav__mobile-only {
       display: list-item;
     }
     .nav__links {
       flex-direction: column;
-      gap: 1.1rem;
+      gap: .15rem;
       align-items: flex-start;
     }
+    .nav__links a, .lang a, .nav__cta {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      font-size: 1rem;
+    }
     .nav__right {
+      flex-wrap: wrap;
       justify-content: space-between;
     }
     .nav__cta {
-      flex: 1;
+      flex: 1 0 auto;
       justify-content: center;
     }
   }

@@ -1,8 +1,10 @@
-// Photos libres de droits ajoutées le 22.09.2026 (Wikimedia Commons), servies depuis /img/libre/.
+// Photos de Wikimedia Commons et Unsplash, servies depuis /img/libre/.
 // Copies 2000 px des originaux dans src/assets/photos-libres/ (hors build). Les originaux HD
-// restent chez Commons (lien source). CC BY-SA : attribution + même licence pour l'image.
+// restent sur les sites sources (lien source). CC BY-SA : attribution + même licence pour l'image.
 // Affiché sur la page /credits/ (lien dans le pied de page de chaque langue).
 export const PHOTO_CREDITS = [
+  { file: '/img/libre/mustang-dhakmar-sm.webp', title: 'Dhakmar cliffs, Haut-Mustang, Népal', author: 'Jean-Marie Hullot (Jmhullot)', license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0/', source: 'https://commons.wikimedia.org/wiki/File:Dhakmar_cliffs.jpg', changes: 'Recadrage et compression web · Cropped and compressed · Zuschnitt und Komprimierung' },
+  { file: '/img/libre/mustang-monastere-sm.webp', title: 'Monastère du Haut-Mustang, Népal', author: 'ashok acharya', license: 'Unsplash License', licenseUrl: 'https://unsplash.com/license', source: 'https://unsplash.com/photos/buddhist-monastery-nestled-in-a-rocky-mountain-landscape-l5vNVF6_VRc' },
   { file: '/img/libre/verbier-ruinettes-sentiers.webp', title: 'Verbier et Les Ruinettes en été', author: 'Sylvie Nicollerat', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:20220710-1040-9843-MSKY.jpg' },
   { file: '/img/libre/verbier-village-ete.webp', title: 'Verbier (VS) vu du ciel', author: 'Jérémy Toma', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', source: 'https://commons.wikimedia.org/wiki/File:Verbier_(VS).jpg' },
   { file: '/img/libre/vtt-verbier-singletrack.webp', title: 'Biking in Alps, Verbier, Switzerland', author: '/kallu', license: 'CC BY-SA 2.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/', source: 'https://commons.wikimedia.org/wiki/File:Biking_in_Alps_-_Verbier,_Switzerland_2.jpg' },

@@ -15,46 +15,46 @@ const offers = [
   {
     img: IMG.cardEntreprise,
     alt: 'Gruppe auf einer geführten Tour auf einem blumengesäumten Trail oberhalb von Verbier',
-    eyebrow: 'Mai bis Oktober · alles organisiert',
+    eyebrow: 'Mai bis Oktober',
     title: 'Firmenausflug',
-    items: ['Firmenausflug mit dem E-Bike', 'Regionale Produkte entdecken', 'Besuch bei lokalen Gastronomen'],
-    cta: 'Infos und Preise',
+    summary: 'Fahren Sie mit Ihrem Team per E-Bike zur Hütte und geniessen Sie einen Walliser Teller.',
+    cta: 'Zum Programm',
     href: pathFor('entreprise', lang),
   },
   {
     img: IMG.cardGuide,
     alt: 'Geführte MTB-Tour auf einem angelegten Trail in Verbier',
-    eyebrow: 'Ab CHF 80.- pro halben Tag',
-    title: 'Privatguide / Genusstour',
-    items: ['Vom Anfänger bis zum Experten', 'Ideal für Familien', 'Mit dem E-Bike oder Enduro'],
-    cta: 'Entdecken',
+    eyebrow: 'In Ihrem Tempo',
+    title: 'Privater MTB-Guide',
+    summary: 'Wir wählen die Trails so, dass alle in Ihrer Gruppe mitkommen.',
+    cta: 'Tour auswählen',
     href: pathFor('guide', lang),
   },
   {
     img: IMG.heroEbike,
     alt: 'Drei E-Bike-Fahrer oberhalb von Verbier',
-    eyebrow: 'Alle Niveaus',
+    eyebrow: 'Val de Bagnes',
     title: 'E-Bike-Touren',
-    items: ['Alpwege im Val de Bagnes', 'Genusstour bis zur Hütte', 'Gemütlich, Genuss oder sportlich'],
-    cta: 'Entdecken',
+    summary: 'Fahren Sie über Alpweiden und gönnen Sie sich eine Pause auf der Sonnenterrasse.',
+    cta: 'Routen entdecken',
     href: pathFor('ebike', lang),
   },
   {
     img: IMG.cardSemaine,
     alt: 'Rider im Anlieger während eines MTB-Kurses in Verbier',
-    eyebrow: 'Erwachsene & Kinder',
+    eyebrow: 'Erwachsene und Kinder',
     title: 'Private MTB-Kurse',
-    items: ['Position, Kurven, Bremsen', 'Vom Anfänger zum sicheren Fahrer', 'Mit einem in Verbier geborenen Instruktor'],
-    cta: 'Entdecken',
+    summary: 'Lernen Sie, vor Kurven richtig zu bremsen und die passende Linie zu wählen.',
+    cta: 'Zu den Kursen',
     href: pathFor('cours', lang),
   },
   {
     img: IMG.cardNepal,
     alt: 'Rider trägt sein Bike vor den Gipfeln des Himalaya, Nepal',
     eyebrow: `Upper Mustang · ${TRIP.year}`,
-    title: 'Enduro-Reise nach Nepal',
-    items: ['Guide aus Verbier und lokales Team', 'Inlandflüge inklusive', `${TRIP.priceLabelDe} pro Person zu siebt`],
-    cta: 'Reise und Preise',
+    title: 'Enduro in Nepal',
+    summary: 'Folgen Sie mit Guillermo und einem nepalesischen Guide den alten Salzrouten.',
+    cta: 'Zur Reise',
     href: pathFor('nepal', lang),
   },
 ];
@@ -72,17 +72,17 @@ const counters = [
   lang={lang}
   routeKey="home"
   title="Bike Verbier | MTB- & E-Bike-Guides, Verleih, Teambuilding | Bikeverbier.ch"
-  description="MTB-Guide in Verbier: geführte E-Bike- und Enduro-Touren, Genusstouren, private Kurse, E-Bike-Verleih für CHF 125.- pro Tag, Teambuilding. Guides aus Verbier."
+  description="Entdecken Sie Verbier mit einem lokalen MTB-Guide. Enduro- und E-Bike-Touren, Genusstouren, Privatkurse, Veloverleih und Firmenausflüge."
   ogImage={IMG.ogHome}
   jsonLd={true}
 >
   <section class="hero">
     <img class="hero__bg" src={IMG.heroHome} alt="Mountainbike-Abfahrt auf den Trails von Verbier" width="1920" height="1280" fetchpriority="high" />
     <div class="hero__inner container">
-      <p class="eyebrow" style="color:#fff">MTB- und E-Bike-Guides in Verbier</p>
+      <p class="eyebrow" style="color:#fff">MTB-Guides in Verbier</p>
       <h1 class="h1" data-wipe>Entdecken Sie <span class="teal">das verborgene Verbier</span></h1>
-      <p class="lead">Lokale MTB-Guides, E-Bike- und Enduro-Touren: von abgelegenen Trails bis zu den Spezialitäten des Wallis, geführt von echten Einheimischen, alle in Verbier geboren.</p>
-      <div class="hero-actions"><CtaButton href={pathFor('contact', lang)} label="Los geht's!" variant="light" /><CallLink /></div>
+      <p class="lead">Auf dem MTB oder E-Bike zeigen wir Ihnen die Trails unserer Kindheit.</p>
+      <div class="hero-actions"><CtaButton href={pathFor('contact', lang)} label="Tour planen" variant="light" /><CallLink /></div>
     </div>
   </section>
 
@@ -90,7 +90,7 @@ const counters = [
     <section class="section container">
       <div class="center" style="margin-bottom:2.5rem">
         <p class="eyebrow">Unsere Angebote</p>
-        <h2 class="h2">Geführte MTB- und E-Bike-Touren in <span class="teal">Verbier</span></h2>
+        <h2 class="h2">Touren und Kurse in <span class="teal">Verbier</span></h2>
       </div>
       <div class="cards">
         {
@@ -100,7 +100,7 @@ const counters = [
               <div class="card__body">
                 <p class="eyebrow">{o.eyebrow}</p>
                 <h3 class="h3 teal">{o.title}</h3>
-                <ul>{o.items.map((it) => <li>{it}</li>)}</ul>
+                <p class="card__summary">{o.summary}</p>
                 <CtaButton href={o.href} label={o.cta} variant="dark" />
               </div>
             </article>
@@ -127,10 +127,10 @@ const counters = [
       <div class="card" data-reveal>
         <img class="card__img" src={IMG.welcome} alt="Bikeverbier-Guide in Verbier" loading="lazy" />
         <div class="card__body">
-          <p class="eyebrow">Willkommen</p>
-          <h2 class="h2">Willkommen bei <span class="teal">Bikeverbier.ch</span>!</h2>
-          <p class="lead">Wir sind Guides, alle in Verbier geboren, und zeigen Ihnen gerne unsere Wege und lokalen Traditionen!</p>
-          <p style="color:var(--gray-text)">Ihr lokaler <a href={pathFor('guide', lang)}>MTB-Guide in Verbier</a>: geführte Touren mit dem E-Bike oder Enduro, Genusstouren und <a href={pathFor('cours', lang)}>private Kurse</a>, <a href={pathFor('location', lang)}>E-Bike-Verleih</a> auf Wunsch für jede Tour. Von den wenig befahrenen Trails im Wallis bis zu den besten Bergrestaurants: Wir teilen unsere Berge mit allen, die sie anders erleben wollen. Sie planen Ihren Aufenthalt? Stöbern Sie in unserem <a href={pathFor('itineraires', lang)}>kompletten Guide zum Mountainbiken in Verbier</a>.</p>
+          <p class="eyebrow">Unser Team</p>
+          <h2 class="h2"><span class="teal">Bikeverbier.ch</span></h2>
+          <p class="lead">Wir sind alle in Verbier geboren.</p>
+          <p style="color:var(--gray-text)">Buchen Sie einen <a href={pathFor('guide', lang)}>MTB-Guide in Verbier</a> oder einen <a href={pathFor('cours', lang)}>Privatkurs</a>. Lieber auf eigene Faust? Hier finden Sie unseren <a href={pathFor('location', lang)}>Veloverleih</a> und unsere <a href={pathFor('itineraires', lang)}>Tourentipps</a>.</p>
           <CtaButton href={`${pathFor('contact', lang)}#guides`} label="Unsere Guides" variant="teal" />
         </div>
       </div>

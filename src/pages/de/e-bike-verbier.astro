@@ -2,7 +2,7 @@
 // Seite «E-Bike-Touren in Verbier» (DE), erstellt am 22.09.2026. Guillermo: Wer «ebike verbier» sucht,
 // will einen Guide oder E-Bike-Touren, keinen Verleih. Diese Seite zielt auf e-bike verbier,
 // e-bike touren verbier, e-bike tour verbier, geführte e-bike tour verbier.
-// Visuell und spielerisch: Zähler, Auswahl «Welche Tour passt zu Ihnen?», Icons, wenig Text.
+// Visuell und spielerisch: Auswahl «Welche Tour passt zu Ihnen?», Icons, wenig Text.
 import Layout from '../../layouts/Layout.astro';
 import CtaButton from '../../components/CtaButton.astro';
 import CallLink from '../../components/CallLink.astro';
@@ -13,13 +13,6 @@ import { IMG } from '../../data/images';
 import { SITE, pathFor } from '../../data/site';
 
 const lang = 'de' as const;
-
-const stats = [
-  { n: 500, label: 'km MTB-Strecken', icon: 'route' },
-  { n: 12, label: 'Bergrestaurants', icon: 'utensils' },
-  { n: 125, label: 'CHF für das E-Bike, pro Tag', icon: 'battery' },
-  { n: 80, label: 'CHF Minimum, der Guide pro Person', icon: 'users' },
-];
 
 // Drei Beispieltouren. Der Guide passt sich immer der Gruppe an: Orientierungspunkte, kein fixes Menü.
 const sorties = [
@@ -90,33 +83,21 @@ const faqLd = {
 <Layout
   lang={lang}
   routeKey="ebike"
-  title="E-Bike-Touren Verbier | Geführte Touren mit einheimischen Guides, ab CHF 80.- | Bikeverbier.ch"
-  description="Geführte E-Bike-Touren in Verbier mit Guides von hier: Val de Bagnes, Alpweiden, Bergrestaurants, Genusstour. Ab CHF 80.- pro Person, E-Bike CHF 125.- pro Tag."
+  title="E-Bike-Touren Verbier | Geführte Touren mit einheimischen Guides | Bikeverbier.ch"
+  description="Geführte E-Bike-Touren in Verbier mit Guides von hier: Val de Bagnes, Alpweiden, Bergrestaurants, Genusstour."
   ogImage={IMG.heroEbike}
 >
   <section class="hero">
-    <img class="hero__bg" src={IMG.heroEbike} alt="Drei E-Bike-Fahrer oberhalb von Verbier, das Dorf im Hintergrund" width="1600" height="1066" fetchpriority="high" />
+    <img class="hero__bg hero__bg--ebike" src={IMG.heroEbike} alt="Drei E-Bike-Fahrer oberhalb von Verbier, das Dorf im Hintergrund" width="1600" height="1066" fetchpriority="high" />
     <div class="hero__inner container">
       <p class="eyebrow" style="color:#fff">E-Bike Verbier · geführte Touren</p>
-      <h1 class="h1" data-wipe>Verbier mit dem E-Bike, <span class="teal">ohne sich zu quälen</span></h1>
+      <h1 class="h1" data-wipe>Verbier mit dem E‑Bike, <span class="teal">ohne sich zu quälen</span></h1>
       <p class="lead">Alpweiden, Dörfer und Bergrestaurants im Wallis auf dem E-Bike, mit Guides, die in Verbier geboren sind.</p>
       <div class="hero-actions"><CtaButton href={SITE.whatsapp} label="Tour buchen" variant="light" external /><CallLink /></div>
     </div>
   </section>
 
   <div class="sheet">
-    <section class="section section--alt">
-      <div class="container counters">
-        {stats.map((c) => (
-          <div data-reveal>
-            <div class="counter__icon icon-badge"><Icon name={c.icon} size={26} /></div>
-            <div class="counter__num"><span data-count={c.n}>{c.n}</span></div>
-            <div class="counter__label">{c.label}</div>
-          </div>
-        ))}
-      </div>
-    </section>
-
     <section class="section container" data-picker>
       <div class="center">
         <p class="eyebrow">Sie haben die Wahl</p>

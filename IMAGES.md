@@ -38,6 +38,15 @@ Format à produire pour le web : WebP + fallback JPG, plusieurs tailles (`srcset
 | `BMHRQg4HlXkMn5f6mTAWkwRD1sU.jpg` | Galerie — 1500×1000 |
 | `b7njBvbyqEZraqbSWOyIpaIO4.jpg` | Galerie — 1500×1000 |
 
+## Paysages du Haut-Mustang, décembre 2026
+
+Page Népal en trois langues. Crédits, licences et liens d’origine dans `src/data/credits.ts` et sur `/credits/`. Les variantes WebP pour téléphone portent le suffixe `-sm`. Les copies JPEG de 2 000 px sont conservées dans `src/assets/photos-libres/`.
+
+| Image | Crédit | Licence |
+| --- | --- | --- |
+| `mustang-dhakmar.webp` | Dhakmar cliffs, Jean-Marie Hullot (Jmhullot), Wikimedia Commons. Recadrage à l’affichage et compression web. | CC BY 3.0 |
+| `mustang-monastere.webp` | ashok acharya, Unsplash | Unsplash License |
+
 ## Nepal (crédits photos : Soren Rickards)
 | ID Framer | Usage |
 |---|---|

@@ -13,7 +13,7 @@ import { SITE } from '../data/site';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Crédits photos · Photo credits · Bildnachweis | Bikeverbier.ch</title>
-    <meta name="description" content="Crédits des photos utilisées sur bikeverbier.ch : Tiffany Troillet, Soren Rickards et photos sous licence Creative Commons." />
+    <meta name="description" content="Crédits des photos utilisées sur bikeverbier.ch : Tiffany Troillet, Soren Rickards et photographes de Wikimedia Commons et Unsplash." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.bikeverbier.ch/credits/" />
     <meta name="theme-color" content="#54B8B3" />
@@ -28,10 +28,10 @@ import { SITE } from '../data/site';
       </a>
       <h1 class="h2" style="margin-top:2rem">Crédits photos · Photo credits · Bildnachweis</h1>
       <p class="lead" style="margin-top:1rem; max-width:60ch">
-        Photos de Verbier et des sorties : <a href={SITE.credits.photosUrl} target="_blank" rel="noopener noreferrer">{SITE.credits.photos}</a>. Photos du Népal : Soren Rickards. Les photos ci-dessous viennent de Wikimedia Commons, sous licence Creative Commons.
+        Les photos de Verbier et des sorties sont signées <a href={SITE.credits.photosUrl} target="_blank" rel="noopener noreferrer">{SITE.credits.photos}</a>. Soren Rickards a photographié les riders au Népal. Les autres images proviennent de Wikimedia Commons et d’Unsplash.
       </p>
       <p style="margin-top:.75rem; max-width:60ch; color:var(--gray-text)">
-        Photos of Verbier and our rides by Tiffany Troillet Photography, Nepal photos by Soren Rickards. The photos below come from Wikimedia Commons under Creative Commons licences. · Fotos von Verbier und unseren Touren: Tiffany Troillet Photography, Nepal: Soren Rickards. Die folgenden Fotos stammen von Wikimedia Commons unter Creative-Commons-Lizenz.
+        Photos of Verbier and our rides by Tiffany Troillet Photography, riders in Nepal by Soren Rickards. Additional photos from Wikimedia Commons and Unsplash. · Die Aufnahmen aus Verbier und von unseren Touren stammen von Tiffany Troillet Photography, die Bike-Fotos aus Nepal von Soren Rickards. Weitere Bilder von Wikimedia Commons und Unsplash.
       </p>
 
       <ul class="credits" style="margin-top:2.5rem">
@@ -40,7 +40,8 @@ import { SITE } from '../data/site';
             <img src={c.file} alt={c.title} width="240" height="160" loading="lazy" />
             <div>
               <p style="font-weight:600">{c.title}</p>
-              <p style="color:var(--gray-text)">{c.author} · <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer">{c.license}</a> · <a href={c.source} target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></p>
+              <p style="color:var(--gray-text)">{c.author} · <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer">{c.license}</a> · <a href={c.source} target="_blank" rel="noopener noreferrer">{c.license === 'Unsplash License' ? 'Unsplash' : 'Wikimedia Commons'}</a></p>
+              {'changes' in c && <p>{c.changes}</p>}
             </div>
           </li>
         ))}
@@ -58,7 +59,8 @@ import { SITE } from '../data/site';
       }
       .credits li {
         display: grid;
-        grid-template-columns: 120px 1fr;
+        grid-template-columns: min(28vw, 120px) minmax(0, 1fr);
+        overflow-wrap: anywhere;
         gap: 1rem;
         align-items: center;
       }
